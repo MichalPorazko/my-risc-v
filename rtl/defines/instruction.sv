@@ -68,13 +68,13 @@ typedef enum logic funct3 {
 
 
 typedef instruction;
-typedef struct packed instruction {                               fn7_t funct7; logic [4:0] rs2; logic [4:0] rs1; fn3_t funct3; rd_t rd     ; instr_type i_type;} instrction_r ;  // Register
-typedef struct packed instruction {logic [11:00] imm_11_0;                                       logic [4:0] rs1; fn3_t funct3; rd_t rd     ; instr_type i_type;} instrction_i ;  // Immediate
-typedef struct packed instruction {logic [11:05] imm_11_5;                      logic [4:0] rs2; logic [4:0] rs1; fn3_t funct3; logic [4:0] imm_4_0; instr_type i_type;} instrction_s ;  // Store
-typedef struct packed instruction {logic [12:12] imm_12; logic [10:5] imm_10_5; logic [4:0] rs2; logic [4:0] rs1; fn3_t funct3; logic [4:1] imm_4_1; logic [11:11] imm_11; instr_type i_type;} instrction_b ;  // Branch
+typedef struct packed instruction {                               fn7_t funct7; rs2_t rs2; rs1_t rs1; fn3_t funct3; rd_t rd     ; instr_type i_type;} instrction_r ;  // Register
+typedef struct packed instruction {logic [11:00] imm_11_0;                                       rs1_t rs1; fn3_t funct3; rd_t rd     ; instr_type i_type;} instrction_i ;  // Immediate
+typedef struct packed instruction {logic [11:05] imm_11_5;                      rs2_t rs2; rs1_t rs1; fn3_t funct3; logic [4:0] imm_4_0; instr_type i_type;} instrction_s ;  // Store
+typedef struct packed instruction {logic [12:12] imm_12; logic [10:5] imm_10_5; rs2_t rs2; rs1_t rs1; fn3_t funct3; logic [4:1] imm_4_1; logic [11:11] imm_11; instr_type i_type;} instrction_b ;  // Branch
 typedef struct packed instruction {logic [31:12] imm_31_12;                                                                     rd_t rd     ; instr_type i_type;} instrction_u ;  // Upper immediate
 typedef struct packed instruction {logic [20:20] imm_20; logic [10:1] imm_10_1; logic [11:11] imm_11; logic [19:12] imm_19_12;  rd_t rd     ; instr_type i_type;} instrction_j ;  // Jump
-typedef struct packed instruction {logic [31:20] csr; logic [4:0] rs1; fn3_t funct3;  rd_t rd     ; instr_type i_type;} instrction_csr ;  
+typedef struct packed instruction {logic [31:20] csr; rs1_t rs1; fn3_t funct3;  rd_t rd     ; instr_type i_type;} instrction_csr ;  
 
 typedef logic signed [31:0] imm_t;
 typedef logic unsigned [31:0] immu_t;

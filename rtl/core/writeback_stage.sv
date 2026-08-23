@@ -31,4 +31,6 @@ module writeback_stage (
     // TODO: Delete the following line and implement this module.
     ref_writeback_stage golden(.*);
 
+      flopenrc #(4) InstrClassRegW(clk, reset,  FlushM, ~StallW, {CallM, ReturnM, JumpM, BranchM}, {CallW, ReturnW, JumpW, BranchW});
+
 endmodule

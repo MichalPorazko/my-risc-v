@@ -49,4 +49,23 @@ module decode_stage (
                   .ReadData2(iReadData2)
                   );
 
+/*
+    In the Decode stage, icpred decodes the actual IC and asserts IClassWrongD
+     if it doesn’t match the predicted class.
+*/
+
+assign ReturnD = JumpD & (InstrD[19:15] & 5'h1B) == 5'h01; // returnurn must returnurn to ra or x5
+  assign CallD = JumpD & (InstrD[11:7] & 5'h1B) == 5'h01; // call(r) must link to ra or x5
+
+  flopenrc #(4) PredInstrClassRegD(clk, reset, FlushD, ~StallD, {BPCallF, BPReturnF, BPJumpF, BPBranchF}, {BPCallD, BPReturnD, BPJumpD, BPBranchD});
+
+  // branch class prediction wrong.
+  assign IClassWrongD = |({BPCallD, BPReturnD, BPJumpD, BPBranchD} ^ {CallD, ReturnD, JumpD, BranchD});
+  assign BPReturnWrongD = BPReturnD ^ ReturnD;
+
+    flopenrc #(1) WrongInstrClassRegE(clk, reset, FlushE, ~StallE, IClassWrongD, IClassWrongE);
+
+    
+              
+
 endmodule

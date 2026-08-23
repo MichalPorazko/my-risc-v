@@ -61,6 +61,22 @@ package constants;
 
     parameter ARCH_WIDTH = 32;
 
+    // ============================================================================
+// Memory map
+// ============================================================================
+`define SDRAM_MEM_ADDR_START 32'h80_000_000
+`define SDRAM_SIZE (1024*1024*32)
+`define SDRAM_MEM_ADDR_END ((`SDRAM_MEM_ADDR_START) + (`SDRAM_SIZE))
+
+`define SPI_NOR_MEM_ADDR_START 32'h20_000_000
+`define SPI_MEMORY_OFFSET      (1024*1024*0)
+`define SPI_NOR_MEM_ADDR_END   ((`SPI_NOR_MEM_ADDR_START) + (16*1024*1024))
+
+`define KVSMEM_MEM_ADDR_START `SDRAM_MEM_ADDR_START
+`define KVSMEM_MEM_ADDR_END `SDRAM_MEM_ADDR_END
+
+`define RESET_ADDR               (`SPI_NOR_MEM_ADDR_START + `SPI_MEMORY_OFFSET)
+
 endpackage
 
 /*verilator lint_on UNUSED*/
