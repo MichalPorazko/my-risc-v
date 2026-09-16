@@ -27,34 +27,34 @@ typedef struct packed {
         logic [7:0]              len;
         logic [2:0]              size;
         logic [1:0]              burst;
-    } axi_aw_t;
+} axi_aw_t;
 
 typedef struct packed {
         logic [DATA_WIDTH-1:0]   data;
         logic [DATA_WIDTH/8-1:0] strb;
         logic                    last;
-    } axi_w_t;    
+} axi_w_t;    
 
 typedef struct packed {
         axi_id_t                 id;
         logic [1:0]              resp;
-    } axi_b_t;
+} axi_b_t;
 
-    typedef struct packed {
+typedef struct packed {
         axi_id_t                 id;
         logic [ADDR_WIDTH-1:0]   addr;
         logic [7:0]              len;
         logic [2:0]              size;
         logic [1:0]              burst;
         logic                    lock;
-    } axi_ar_t;
+} axi_ar_t;
 
-    typedef struct packed {
+typedef struct packed {
         axi_id_t                 id;
         logic [DATA_WIDTH-1:0]   data;
         logic [1:0]              resp;
         logic                    last;
-    } axi_r_t;    
+} axi_r_t;    
 
 struct packed {                            
     logic     aw_ready;                      
@@ -67,15 +67,15 @@ struct packed {
 } response_t;
 
 
-struct packed {                                       \
-    aw_chan_t aw;                                       \
-    logic     aw_valid;                                 \
-    w_chan_t  w;                                        \
-    logic     w_valid;                                  \
-    logic     b_ready;                                  \
-    ar_chan_t ar;                                       \
-    logic     ar_valid;                                 \
-    logic     r_ready;                                  \
+struct packed {                                       
+    aw_chan_t aw;                                       
+    logic     aw_valid;                                 
+    w_chan_t  w;                                        
+    logic     w_valid;                                  
+    logic     b_ready;                                  
+    ar_chan_t ar;                                       
+    logic     ar_valid;                                 
+    logic     r_ready;                                  
 } request_t;
 
 
@@ -87,82 +87,84 @@ typedef struct packed {
 
 
 typedef struct packed {
-    aw_bt dbg;
-    aw_bt reg_demux;
-    aw_bt llc;
-    aw_bt spm;
-    aw_bt dma;
-    aw_bt slink;
-    aw_bt ext_base;
-    aw_bt num_out;
-    aw_bt num_rules;
-    arul_t [aw_bt'(-1):0] map;
-  } axi_out_t;
-
-  function automatic axi_out_t gen_axi_out(cheshire_cfg_t cfg);
-    doub_bt SizeSpm = get_llc_size(cfg);
-    axi_out_t ret = '{dbg: 0, reg_demux: 1, default: '0};
-    int unsigned i = 1, r = 1;
-    ret.map[0] = '{0, EXTROM_BASE_ADDR,   EXTROM_BASE_ADDR   + EXTROM_SIZE};
-    ret.map[1] = '{1, BOOTROM_BASE_ADDR,  'h0C00_0000};
-    // Whether we have an LLC or a bypass, the output port is has its
-    // own Xbar output with the specified region iff it is connected.
-    if (cfg.LlcOutConnect) begin i++; r++; ret.llc = i;
-        ret.map[r] = '{i, cfg.LlcOutRegionStart, cfg.LlcOutRegionEnd}; end
-    // We can only internally map the SPM region if an LLC exists.
-    // Otherwise, we assume external ports map and back the SPM region.
-    // We map both the cached and uncached regions.
-    if (cfg.LlcNotBypass) begin
-      ret.spm = i;
-      r++; ret.map[r] = '{i, SPM_BASE_ADDR,     SPM_BASE_ADDR     + SizeSpm};
-      r++; ret.map[r] = '{i, SPM_UNC_BASE_ADDR, SPM_UNC_BASE_ADDR + SizeSpm};
-    end
-    if (cfg.Dma)          begin i++; r++; ret.dma = i; ret.map[r] = '{i, DMA_BASE_ADDR, DMA_BASE_ADDR + DMA_SIZE}; end
-    if (cfg.SerialLink)   begin i++; r++; ret.slink = i;
-        ret.map[r] = '{i, cfg.SlinkRegionStart, cfg.SlinkRegionEnd}; end
-    // External port indices start after internal ones
-    i++; r++;
-    ret.ext_base  = i;
-    ret.num_out   = i + cfg.AxiExtNumSlv;
-    ret.num_rules = r + cfg.AxiExtNumRules + cfg.RegExtNumRules;
-    // Append external AXI rules to map
-    for (int k = 0; k < cfg.AxiExtNumRules; ++k) begin
-      ret.map[r] = '{ret.ext_base + cfg.AxiExtRegionIdx[k],
-          cfg.AxiExtRegionStart[k], cfg.AxiExtRegionEnd[k]};
-      r++;
-    end
-    // Append external reg rules to map; these are directed to the reg demux
-    for (int j = 0; j < cfg.RegExtNumRules; ++j) begin
-      ret.map[r] = '{1, cfg.RegExtRegionStart[j], cfg.RegExtRegionEnd[j]};
-      r++;
-    end
-    return ret;
-  endfunction
+  aw_bt dbg;
+  aw_bt reg_demux;
+  aw_bt llc;
+  aw_bt spm;
+  aw_bt dma;
+  aw_bt slink;
+  aw_bt ext_base;
+  aw_bt num_out;
+  aw_bt num_rules;
+  arul_t [aw_bt'(-1):0] map;
+} axi_out_t;
 
 
-  function automatic int unsigned get_llc_size(cheshire_cfg_t cfg);
-    return cfg.LlcSetAssoc * cfg.LlcNumLines * cfg.LlcNumBlocks * cfg.AxiDataWidth / 8;
-  endfunction
+
+function automatic axi_out_t gen_axi_out(cheshire_cfg_t cfg);
+  doub_bt SizeSpm = get_llc_size(cfg);
+  axi_out_t ret = '{dbg: 0, reg_demux: 1, default: '0};
+  int unsigned i = 1, r = 1;
+  ret.map[0] = '{0, EXTROM_BASE_ADDR,   EXTROM_BASE_ADDR   + EXTROM_SIZE};
+  ret.map[1] = '{1, BOOTROM_BASE_ADDR,  'h0C00_0000};
+  // Whether we have an LLC or a bypass, the output port is has its
+  // own Xbar output with the specified region iff it is connected.
+  if (cfg.LlcOutConnect) begin i++; r++; ret.llc = i;
+      ret.map[r] = '{i, cfg.LlcOutRegionStart, cfg.LlcOutRegionEnd}; end
+  // We can only internally map the SPM region if an LLC exists.
+  // Otherwise, we assume external ports map and back the SPM region.
+  // We map both the cached and uncached regions.
+  if (cfg.LlcNotBypass) begin
+    ret.spm = i;
+    r++; ret.map[r] = '{i, SPM_BASE_ADDR,     SPM_BASE_ADDR     + SizeSpm};
+    r++; ret.map[r] = '{i, SPM_UNC_BASE_ADDR, SPM_UNC_BASE_ADDR + SizeSpm};
+  end
+  if (cfg.Dma)          begin i++; r++; ret.dma = i; ret.map[r] = '{i, DMA_BASE_ADDR, DMA_BASE_ADDR + DMA_SIZE}; end
+  if (cfg.SerialLink)   begin i++; r++; ret.slink = i;
+      ret.map[r] = '{i, cfg.SlinkRegionStart, cfg.SlinkRegionEnd}; end
+  // External port indices start after internal ones
+  i++; r++;
+  ret.ext_base  = i;
+  ret.num_out   = i + cfg.AxiExtNumSlv;
+  ret.num_rules = r + cfg.AxiExtNumRules + cfg.RegExtNumRules;
+  // Append external AXI rules to map
+  for (int k = 0; k < cfg.AxiExtNumRules; ++k) begin
+    ret.map[r] = '{ret.ext_base + cfg.AxiExtRegionIdx[k],
+        cfg.AxiExtRegionStart[k], cfg.AxiExtRegionEnd[k]};
+    r++;
+  end
+  // Append external reg rules to map; these are directed to the reg demux
+  for (int j = 0; j < cfg.RegExtNumRules; ++j) begin
+    ret.map[r] = '{1, cfg.RegExtRegionStart[j], cfg.RegExtRegionEnd[j]};
+    r++;
+  end
+  return ret;
+endfunction
 
 
-  shrt_bt LlcSetAssoc;
-    shrt_bt LlcNumLines;
-    shrt_bt LlcNumBlocks;
+function automatic int unsigned get_llc_size(cheshire_cfg_t cfg);
+  return cfg.LlcSetAssoc * cfg.LlcNumLines * cfg.LlcNumBlocks * cfg.AxiDataWidth / 8;
+endfunction
 
 
-  typedef bit [15:0] shrt_bt;
-  typedef bit [31:0] word_bt;
-  typedef bit [63:0] doub_bt;
-  typedef bit [ 9:0] dw_bt;   // data widths
-  typedef bit [ 5:0] aw_bt;
+shrt_bt LlcSetAssoc;
+  shrt_bt LlcNumLines;
+  shrt_bt LlcNumBlocks;
 
 
-  bit     [MaxExtAxiMstWidth-1:0]     AxiExtNumMst;
-    bit     [MaxExtAxiSlvWidth-1:0]     AxiExtNumSlv;
-    bit     [MaxExtAxiSlvWidth-1:0]     AxiExtNumRules;
+typedef bit [15:0] shrt_bt;
+typedef bit [31:0] word_bt;
+typedef bit [63:0] doub_bt;
+typedef bit [ 9:0] dw_bt;   // data widths
+typedef bit [ 5:0] aw_bt;
 
-    bit     [MaxExtRegSlvWidth-1:0]     RegExtNumSlv;
-    bit     [MaxExtRegSlvWidth-1:0]     RegExtNumRules;
-    byte_bt [2**MaxExtRegSlvWidth-1:0]  RegExtRegionIdx;
-    doub_bt [2**MaxExtRegSlvWidth-1:0]  RegExtRegionStart;
-    doub_bt [2**MaxExtRegSlvWidth-1:0]  RegExtRegionEnd;  
+
+bit     [MaxExtAxiMstWidth-1:0]     AxiExtNumMst;
+  bit     [MaxExtAxiSlvWidth-1:0]     AxiExtNumSlv;
+  bit     [MaxExtAxiSlvWidth-1:0]     AxiExtNumRules;
+
+  bit     [MaxExtRegSlvWidth-1:0]     RegExtNumSlv;
+  bit     [MaxExtRegSlvWidth-1:0]     RegExtNumRules;
+  byte_bt [2**MaxExtRegSlvWidth-1:0]  RegExtRegionIdx;
+  doub_bt [2**MaxExtRegSlvWidth-1:0]  RegExtRegionStart;
+  doub_bt [2**MaxExtRegSlvWidth-1:0]  RegExtRegionEnd;  

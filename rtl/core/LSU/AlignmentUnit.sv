@@ -5,11 +5,9 @@ module align import cvw::*;  #(parameter cvw_t P) (
   input logic                     StallM, FlushM,
   input logic [P.XLEN-1:0]        IEUAdrM, // 2 byte aligned PC in Fetch stage
   input logic [P.XLEN-1:0]        IEUAdrE, // The next IEUAdrM
+
   input logic [2:0]               Funct3M, // Size of memory operation
-  input logic                     FpLoadStoreM, // Floating point Load or Store
-  input logic [1:0]               MemRWM,
   input logic [P.LLEN*2-1:0]      DCacheReadDataWordM, // Instruction from the IROM, I$, or bus. Used to check if the instruction if compressed
-  input logic                     CacheBusHPWTStall, // I$ or bus are stalled. Transition to second fetch of spill after the first is fetched
 
   input logic [(P.LLEN-1)/8:0]    ByteMaskM,
   input logic [(P.LLEN-1)/8:0]    ByteMaskExtendedM,
@@ -49,7 +47,7 @@ module align import cvw::*;  #(parameter cvw_t P) (
   logic [P.XLEN-1:0]   IEUAdrIncrementM;
 
   localparam OFFSET_LEN = $clog2(LLENINBYTES); // $clog2(LLENINBYTES) = 2
-  logic [$clog2(LLENINBYTES)-1:0]              AccessByteOffsetM; // [1:0]
+  logic [$clog2(CACHE_LINE_OFFSET_BITS)-1:0]              AccessByteOffsetM; // [1:0]
   logic [$clog2(LLENINBYTES)+2:0]              ShiftAmount; // [4:0]
   logic                                        PotentialSpillM;
   logic [P.LLEN*3-1:0]                         LSUWriteDataShiftedExtM;
@@ -67,6 +65,31 @@ module align import cvw::*;  #(parameter cvw_t P) (
   //assign IEUAdrxTvalM = {IEUAdrSpillM[P.XLEN-1:OFFSET_LEN], {{OFFSET_LEN}{1'b0}}};
   mux2 #(P.XLEN) ieuadrxtvalmmux(.d0(IEUAdrM), .d1({IEUAdrIncrementM[P.XLEN-1:OFFSET_LEN], {{OFFSET_LEN}{1'b0}}}), .s(SelSpillM), .y(IEUAdrxTvalM));
 
+
+  // compute misalignment
+  /*
+  
+    It is naturally aligned because:
+
+    30 mod 2 = 0
+
+    naturally aligned when its effective address is divisible by its size in bytes.
+
+    how to get the size?
+
+  */
+  always_comb begin
+    case (Funct3M & {FpLoadStoreM, 2'b11})
+      3'b000: AccessByteOffsetM = '0; // byte access
+      3'b001: AccessByteOffsetM = {{OFFSET_LEN-1{1'b0}}, IEUAdrM[0]}; // half access {{9-1{1'b0}}, IEUAdrM[0]};
+      3'b010: AccessByteOffsetM = {{OFFSET_LEN-2{1'b0}}, IEUAdrM[1:0]}; // word access {{9-1{1'b0}}, IEUAdrM[1:0]};
+      default: AccessByteOffsetM = '0;                                        // shouldn't happen
+    endcase
+
+  assign MisalignedM = (|MemRWM) & (AccessByteOffsetM != 0);  
+
+
+
   ////////////////////////////////////////////////////////////////////////////////////////////////////
   // Detect spill
   ////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -76,14 +99,54 @@ module align import cvw::*;  #(parameter cvw_t P) (
   // 2) offset
   // 3) access location within the cacheline
 
-  // compute misalignment
-  always_comb begin
-    case (Funct3M & {FpLoadStoreM, 2'b11})
-      3'b000: AccessByteOffsetM = '0; // byte access
-      3'b001: AccessByteOffsetM = {{OFFSET_LEN-1{1'b0}}, IEUAdrM[0]}; // half access {{9-1{1'b0}}, IEUAdrM[0]};
-      3'b010: AccessByteOffsetM = {{OFFSET_LEN-2{1'b0}}, IEUAdrM[1:0]}; // word access {{9-1{1'b0}}, IEUAdrM[1:0]};
-      default: AccessByteOffsetM = '0;                                        // shouldn't happen
-    endcase
+  /*
+
+    determine operation -> byte, halfword, word
+    with operation determining the address groups are determined
+
+    size  = 2
+
+    line offset  = 10
+word in line = 10 >> 2 = 2
+byte lane    = 10 & 3 = 2
+
+When the cache data storage is organized as 32-bit rows:
+
+PAdr[4:2] = one of eight 32-bit words in the line
+PAdr[1:0] = one of four byte lanes in that word
+
+So the five-bit line offset can be decomposed as:
+
+ 4             2 1       0
++---------------+---------+
+| word in line  |  byte   |
+|     0..7      |  0..3   |
++---------------+---------+
+      3 bits       2 bits
+
+
+      word 2: offsets 8,9,10,11
+word 3: offsets 12,13,14,15
+
+Therefore it crosses a 32-bit word boundary.
+
+But both words are in the same cache line:
+
+all requested offsets are between 0 and 31
+
+A cache that can return two adjacent 32-bit words can form:
+
+{word3, word2}
+
+and shift by:
+
+2 bytes × 8 = 16 bits
+
+2 byutes because 8 and 9 give 2
+
+  */
+
+  address[CACHE_LINE_OFFSET_BIT_POS]  
 
     case (Funct3M[1:0])
       2'b00: PotentialSpillM = 1'b0; // byte access
@@ -93,7 +156,7 @@ module align import cvw::*;  #(parameter cvw_t P) (
       default: PotentialSpillM = 1'b0;
     endcase
   end
-  assign MisalignedM = (|MemRWM) & (AccessByteOffsetM != 0);
+  
 
   assign ValidSpillM = MisalignedM & PotentialSpillM & ~CacheBusHPWTStall;   // Don't take the spill if there is a stall
 

@@ -9,4 +9,15 @@ module cache#() (
 );
 
 
+
+
+/*  #TODO
+
+Select word from cache line
+  subcachelineread #(LINELEN, WORDLEN, MUXINTERVAL) subcachelineread(
+    .PAdr(WordOffsetAddr), .ReadDataLine, .ReadDataWord);
+
+ */   
+
+
 endmodule;
