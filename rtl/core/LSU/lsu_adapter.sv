@@ -128,13 +128,13 @@ module lsu_adapter#(parameter WORD_LENGTH,)(
 endmodule
 
 module bytemask #(
-  parameter CACHE_SRAM_WORD_BYTES = 4, 
-  parameter CACHE_SRAM_BYTE_OFFSET_BITS = 2
+  parameter WORD_BYTES = 4, 
+  parameter BYTE_OFFSET_BITS = 2
 
   )(
-    input logic  [2:0]                   funt3,
-    input logic  [CACHE_SRAM_BYTE_OFFSET_BITS-1:0]  Adr,
-    output logic [(CACHE_SRAM_WORD_BYTES*2)-1:0]         ByteMask
+    input logic  [2:0]                   size,
+    input logic  [BYTE_OFFSET_BITS-1:0]  Adr,
+    output logic [(WORD_BYTES*2)-1:0]         ByteMask
   );
 
     assign ByteMask = 1'd2**1'd2**size-1'd1 << Adr; 

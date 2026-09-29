@@ -1,29 +1,47 @@
 
 
+
+localparam VIRTUAL_ADDR_WIDTH = 32;
+localparam PHYSICAL_ADDR_WIDTH = 34;
+localparam AXI_WIDTH = 32;
+localparam AXI_ID_WIDTH = 2;
+localparam OUTSTANDING_READS = 2;
+localparam OUTSTANDING_WRITES = 2;
+
+
+
 /// AXI Transaction Burst Width.
-  typedef logic [1:0]  burst_t;
-  /// AXI Transaction Response Type.
-  typedef logic [1:0]   resp_t;
-  /// AXI Transaction Cacheability Type.
-  typedef logic [3:0]  cache_t;
-  /// AXI Transaction Protection Type.
-  typedef logic [2:0]   prot_t;
-  /// AXI Transaction Quality of Service Type.
-  typedef logic [3:0]    qos_t;
-  /// AXI Transaction Region Type.
-  typedef logic [3:0] region_t;
-  /// AXI Transaction Length Type.
-  typedef logic [7:0]    len_t;
-  /// AXI Transaction Size Type.
-  typedef logic [2:0]   size_t;
-  /// AXI5 Atomic Operation Type.
-  typedef logic [5:0]   atop_t; // atomic operations
-  /// AXI5 Non-Secure Address Identifier.
-  typedef logic [3:0]  nsaid_t;
+typedef logic [1:0]  burst_t;
+/// AXI Transaction Response Type.
+typedef logic [1:0]   resp_t;
+/// AXI Transaction Cacheability Type.
+typedef logic [3:0]  cache_t;
+/// AXI Transaction Protection Type.
+typedef logic [2:0]   prot_t;
+/// AXI Transaction Quality of Service Type.
+typedef logic [3:0]    qos_t;
+/// AXI Transaction Region Type.
+typedef logic [3:0] region_t;
+
+/// AXI Transaction Length Type.
+typedef logic [7:0]    len_t;
+//its 8 bits wide by definition
+
+
+/// AXI Transaction Size Type.
+typedef logic [2:0]   size_t;
+/// AXI5 Atomic Operation Type.
+typedef logic [5:0]   atop_t; // atomic operations
+/// AXI5 Non-Secure Address Identifier.
+typedef logic [3:0]  nsaid_t;
+
+typedef logic [AXI_WIDTH-1:0] addr_t;
+
+
 
 typedef struct packed {
         axi_id_t                 id;
-        logic [ADDR_WIDTH-1:0]   addr;
+        addr_t   addr;
         logic [7:0]              len;
         logic [2:0]              size;
         logic [1:0]              burst;
@@ -42,7 +60,7 @@ typedef struct packed {
 
 typedef struct packed {
         axi_id_t                 id;
-        logic [ADDR_WIDTH-1:0]   addr;
+        addr_t                   addr;
         logic [7:0]              len;
         logic [2:0]              size;
         logic [1:0]              burst;
@@ -77,6 +95,30 @@ struct packed {
     logic     ar_valid;                                 
     logic     r_ready;                                  
 } request_t;
+
+
+typedef struct packed {
+  
+  
+
+
+} mst_aw_chan_t;
+
+
+
+  `AXI_TYPEDEF_AW_CHAN_T(mst_aw_chan_t, addr_t, id_mst_t, user_t)
+  `AXI_TYPEDEF_AW_CHAN_T(slv_aw_chan_t, addr_t, id_slv_t, user_t)
+  `AXI_TYPEDEF_W_CHAN_T(w_chan_t, data_t, strb_t, user_t)
+  `AXI_TYPEDEF_B_CHAN_T(mst_b_chan_t, id_mst_t, user_t)
+  `AXI_TYPEDEF_B_CHAN_T(slv_b_chan_t, id_slv_t, user_t)
+  `AXI_TYPEDEF_AR_CHAN_T(mst_ar_chan_t, addr_t, id_mst_t, user_t)
+  `AXI_TYPEDEF_AR_CHAN_T(slv_ar_chan_t, addr_t, id_slv_t, user_t)
+  `AXI_TYPEDEF_R_CHAN_T(mst_r_chan_t, data_t, id_mst_t, user_t)
+  `AXI_TYPEDEF_R_CHAN_T(slv_r_chan_t, data_t, id_slv_t, user_t)
+  `AXI_TYPEDEF_REQ_T(mst_req_t, mst_aw_chan_t, w_chan_t, mst_ar_chan_t)
+  `AXI_TYPEDEF_REQ_T(slv_req_t, slv_aw_chan_t, w_chan_t, slv_ar_chan_t)
+  `AXI_TYPEDEF_RESP_T(mst_resp_t, mst_b_chan_t, mst_r_chan_t)
+  `AXI_TYPEDEF_RESP_T(slv_resp_t, slv_b_chan_t, slv_r_chan_t)
 
 
 typedef struct packed {
