@@ -8,6 +8,16 @@ localparam AXI_ID_WIDTH = 2;
 localparam OUTSTANDING_READS = 2;
 localparam OUTSTANDING_WRITES = 2;
 
+localparam AXI_WORD_LENGTH = 32;
+localparam MAX_BURST_BEATS = 8;
+
+
+localparam BEATSPERLINE,  // Number of AHBW words (beats) in cacheline
+parameter AHBWLOGBWPL,   // Log2 of ^
+parameter LINELEN,       // Number of bits in cacheline
+parameter LLENPOVERAHBW, // Number of AHB beats in a LLEN word. AHBW cannot be larger than LLEN. (implementation limitation)
+parameter READ_ONLY_CACHE
+
 
 
 /// AXI Transaction Burst Width.
