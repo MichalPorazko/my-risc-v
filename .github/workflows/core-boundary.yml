@@ -1,0 +1,23 @@
+name: Core and LSU boundary checks
+on:
+  push:
+    paths:
+      - 'rtl/core_boundary/**'
+      - 'test/core_boundary/**'
+      - '.github/workflows/core-boundary.yml'
+  pull_request:
+    paths:
+      - 'rtl/core_boundary/**'
+      - 'test/core_boundary/**'
+      - '.github/workflows/core-boundary.yml'
+permissions:
+  contents: read
+jobs:
+  boundary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Verilator
+        run: sudo apt-get update && sudo apt-get install -y verilator
+      - name: Lint frames and test LSU boundary
+        run: bash test/core_boundary/run.sh
