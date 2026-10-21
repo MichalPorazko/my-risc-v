@@ -1,0 +1,36 @@
+{
+  "ihp": {
+    "repo": "IHP-GmbH/IHP-Open-PDK",
+    "revision": "5e6d592e4002946a4616f798c357f0f3c06cf3b6",
+    "prefix": "ihp-sg13g2/libs.ref/sg13g2_sram/",
+    "test_models": [
+      "RM_IHPSG13_1P_core_behavioral_bm_bist.v",
+      "RM_IHPSG13_2P_core_behavioral_bm_bist_ideal.v",
+      "RM_IHPSG13_1P_256x32_c2_bm_bist.v",
+      "RM_IHPSG13_1P_512x32_c2_bm_bist.v",
+      "RM_IHPSG13_1P_64x64_c2_bm_bist.v",
+      "RM_IHPSG13_2P_256x32_c2_bm_bist.v",
+      "RM_IHPSG13_2P_512x32_c2_bm_bist.v"
+    ]
+  },
+  "gf180": {
+    "repo": "google/globalfoundries-pdk-ip-gf180mcu_fd_ip_sram",
+    "revision": "9c411928870ce15226228fa52ddb6ecc0ea4ffbe",
+    "prefix": "cells/",
+    "test_models": [
+      "gf180mcu_fd_ip_sram__sram64x8m8wm1.v",
+      "gf180mcu_fd_ip_sram__sram128x8m8wm1.v",
+      "gf180mcu_fd_ip_sram__sram256x8m8wm1.v",
+      "gf180mcu_fd_ip_sram__sram512x8m8wm1.v"
+    ]
+  },
+  "sky130": {
+    "repo": "zephray/RISu064",
+    "revision": "7b017fb3a24ba2aa2ad58ba66e3acb4e3d80849c",
+    "prefix": "asic/sky130/ram/",
+    "test_models": [
+      "sky130_sram_1kbyte_1rw1r_32x256_8.v",
+      "sky130_sram_1kbyte_1rw1r_8x1024_8.v"
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+name: Memory contracts
+on:
+  push:
+    branches: ["memory/portable-sram-contracts"]
+    paths: ["rtl/memory/**", "rtl/cache/cache_storage.sv", "test/sv/memory/**", "tools/memory/**", ".github/workflows/memory-contracts.yml"]
+  pull_request:
+    paths: ["rtl/memory/**", "rtl/cache/cache_storage.sv", "test/sv/memory/**", "tools/memory/**", ".github/workflows/memory-contracts.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  functional:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install simulator
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+      - name: Inventory pinned libraries and fetch regression models
+        run: python3 tools/memory/catalog.py --test-models
+      - name: Test portable contracts and actual vendor models
+        run: python3 tools/memory/run_tests.py --vendor
+      - name: Preserve evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: memory-evidence
+          path: |
+            build/memory/catalog.json
+            build/memory/tests/*.log
+            build/memory/tests/summary.json
