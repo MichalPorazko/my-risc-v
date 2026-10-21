@@ -2,7 +2,7 @@
 module tb_mem_1r1w;
     parameter integer WIDTH=32,DEPTH=257,BACKEND=0,RDW_POLICY=1,TILE_WIDTH=32,TILE_DEPTH=256;
     localparam integer AW=(DEPTH>1)?$clog2(DEPTH):1;
-    logic clk=0,rst_n=0,rr=0,wr=0;
+    logic clk=0,rst_n='x,rr='x,wr='x;
     logic [AW-1:0] ra='0,wa='0;
     logic [WIDTH-1:0] wd='0;
     wire ready,wready,valid;
@@ -46,11 +46,12 @@ module tb_mem_1r1w;
         @(negedge clk);#1;rr=re;ra=AW'(raddr);wr=we;wa=AW'(waddr);wd=wdata;
     endtask
     initial begin
+        #1;rst_n=0;rr=0;wr=0;
         repeat(3) @(negedge clk);#1;rst_n=1;
         for(integer a=0;a<DEPTH;a=a+1) drive(0,0,1,a,WIDTH'(a ^ 32'h11223344));
         drive(1,0,0,0,'0);
         drive(1,0,1,0,WIDTH'(32'h55667788));
-        drive(1,0,0,0,'0); // Retry held read after a possible refusal.
+        drive(1,0,0,0,'0);
         drive(1,DEPTH-1,1,0,'1);
         for(integer a=0;a<1000;a=a+1) begin
             integer raddr,waddr;

@@ -4,7 +4,7 @@ module tb_mem_1rw;
     parameter integer TILE_WIDTH=32, TILE_DEPTH=256;
     localparam integer AW=(DEPTH>1)?$clog2(DEPTH):1;
     localparam integer MW=WIDTH/GRANULE;
-    logic clk=0, rst_n=0, req=0, wr=0;
+    logic clk=0, rst_n='x, req='x, wr=0;
     logic [AW-1:0] addr='0;
     logic [WIDTH-1:0] data='0;
     logic [MW-1:0] mask='0;
@@ -45,11 +45,12 @@ module tb_mem_1rw;
         @(negedge clk); #1; req=en;wr=we;addr=AW'(a);data=d;mask=m;
     endtask
     initial begin
+        // Let vendor event-sensitive startup checks observe the inactive level.
+        #1; rst_n=0; req=0;
         repeat(3) @(negedge clk);
         #1;rst_n=1;
         for(integer a=0;a<DEPTH;a=a+1) drive(1,1,a,WIDTH'(64'h0123456789abcdef ^ a),'1);
         for(integer a=0;a<DEPTH;a=a+1) drive(1,0,a,'0,'0);
-        // Boundary bank switching and ignored/zero masks.
         for(integer a=0;a<20;a=a+1) drive(1,0,(a%2)?0:DEPTH-1,'0,'0);
         drive(1,1,DEPTH-1,'1,'0);
         drive(1,0,DEPTH-1,'0,'0);
@@ -58,7 +59,6 @@ module tb_mem_1rw;
                   {$urandom,$urandom},MW'($urandom));
         drive(0,0,0,'0,'0);
         drive(0,0,0,'0,'0);
-        // Reset control only; an asserted request during reset must not write.
         @(negedge clk);#1;rst_n=0;req=1;wr=1;addr='0;data='1;mask='1;
         repeat(2) @(negedge clk);
         #1;req=0;rst_n=1;

@@ -2,7 +2,7 @@
 module tb_cache_storage;
     parameter integer BACKEND=0;
     localparam integer TW=(BACKEND==2)?8:32;
-    logic clk=0,rst_n=0,req=0,tw=0,dw=0;
+    logic clk=0,rst_n='x,req='x,tw='x,dw='x;
     logic [1:0] tway=0,dway=0;
     logic [5:0] ls=5,ts=5,ds=5;
     logic [2:0] lw=3,dword=3;
@@ -51,6 +51,7 @@ module tb_cache_storage;
         end
     end
     initial begin
+        #1;rst_n=0;req=0;tw=0;dw=0;
         repeat(3) @(negedge clk);#1;rst_n=1;
         for(integer w=0;w<4;w=w+1) begin
             @(negedge clk);#1;tw=1;dw=1;tway=2'(w);dway=2'(w);td=23'(w+100);dd=32'(w+1000);
