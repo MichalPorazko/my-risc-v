@@ -54,8 +54,14 @@ def main() -> int:
             if name.endswith('.v') and not name.endswith('.bb.v'):
                 base=name[:-2];shape=macro_shape(base)
                 if shape: names[base]=shape
+        # Longest match prevents a non-BIST name from stealing BIST views.
+        owned={name:[] for name in names}
+        for e in files:
+            base=PurePosixPath(e['path']).name
+            matches=[n for n in names if base.startswith((n+'.',n+'_'))]
+            if matches: owned[max(matches,key=len)].append(e['path'])
         for name,shape in sorted(names.items()):
-            views=[e['path'] for e in files if PurePosixPath(e['path']).name.startswith((name+'.',name+'_'))]
+            views=owned[name]
             catalog['macros'].append(dict(technology=tech,name=name,**shape,views=views,
                 audited_adapter=name+'.v' in src['test_models']))
         wanted=set(src['test_models'])
@@ -76,9 +82,20 @@ def main() -> int:
             data=get(record['url'])
             if git_hash(data)!=e['sha']: raise RuntimeError(f'Blob hash mismatch: {path}')
             dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(data)
-        print(f'{tech}: {len(names)} macro types, {len(files)} source files',flush=True)
+        print(f'{tech}: {len(names)} macro types, {len(files)} source files, {sum(e.get("size",0) for e in files)} bytes',flush=True)
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(catalog,indent=2)+'\n')
+    lines=['# Pinned SRAM catalogue', '', '| Library | Macro | Depth x width | Ports | GDS | LEF | LIB | Adapter tested by suite |',
+           '|---|---|---|---|---|---|---|---|']
+    for m in catalog['macros']:
+        flags=['yes' if any('.'+ext in p for p in m['views']) else 'NO' for ext in ('gds','lef','lib')]
+        line=f"| {m['technology']} | {m['name']} | {m['depth']} x {m['width']} | {m['ports']} | {' | '.join(flags)} | {'yes' if m['audited_adapter'] else 'no'} |"
+        lines.append(line); print(line,flush=True)
+    lines+=['', 'Ports/dimensions are inventory metadata, not a collision or timing guarantee.',
+            'Presence of a view does not establish that its internal cell name or technology revision matches.',
+            'The 2 KiB RISu064 SKY130 black-box declaration drops the _8 suffix: not enabled as a backend.',
+            'Full immutable revisions, file hashes and view paths are in catalog.json.']
+    args.output.with_suffix('.md').write_text('\n'.join(lines)+'\n')
     print(f'Wrote {args.output}; availability does NOT imply signoff readiness')
     return 0
 if __name__=='__main__':
