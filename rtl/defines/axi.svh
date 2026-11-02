@@ -51,7 +51,7 @@ typedef logic [AXI_WIDTH-1:0] addr_t;
 
 typedef struct packed {
         axi_id_t                 id;
-        addr_t   addr;
+        addr_t                   addr;
         logic [7:0]              len;
         logic [2:0]              size;
         logic [1:0]              burst;

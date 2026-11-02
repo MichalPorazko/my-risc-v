@@ -99,9 +99,9 @@ Select word from cache line
    if D = 1
     write the dirty lines to memory
     clears the dirty bits
-    
-   
 */
+
+
 
 
 
