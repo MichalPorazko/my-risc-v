@@ -92,7 +92,7 @@ struct packed {
     b_chan_t  b;                             
     logic     r_valid;                       
     r_chan_t  r;                             
-} response_t;
+} axi_response_t;
 
 
 struct packed {                                       
@@ -104,7 +104,7 @@ struct packed {
     ar_chan_t ar;                                       
     logic     ar_valid;                                 
     logic     r_ready;                                  
-} request_t;
+} axi_request_t;
 
 
 typedef struct packed {
