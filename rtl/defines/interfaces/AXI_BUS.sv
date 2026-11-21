@@ -66,6 +66,11 @@ interface AXI_BUS #(
   logic             r_valid;
   logic             r_ready;
 
+  modport Master_read();
+  modport Master_write();
+  modport Slave_read();
+  modport Slave_write();
+
   modport Master (
     output aw_id, aw_addr, aw_len, aw_size, aw_burst, aw_lock, aw_cache, aw_prot, aw_qos, aw_region, aw_atop, aw_user, aw_valid, input aw_ready,
     output w_data, w_strb, w_last, w_user, w_valid, input w_ready,

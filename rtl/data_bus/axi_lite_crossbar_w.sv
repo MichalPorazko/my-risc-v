@@ -1,6 +1,17 @@
 
 
-generate for(N=0; N<NM; N=N+1)
+module axi_lite_crossbar_w #(
+	NUMBER_OF_MASTERS
+) (
+	input logic clk,
+	input logic reset,
+	AXI_BUS.Master_read,
+	AXI_BUS.Slave_read
+);
+	
+
+
+generate for(NM = 0; NM < NUMBER_OF_MASTERS; NM = NM + 1)
 	begin : DECODE_WRITE_REQUEST
 		// {{{
 		wire	[NS:0]		wdecode;
@@ -10,16 +21,18 @@ generate for(N=0; N<NM; N=N+1)
 		// {{{
 		skidbuffer #(
 			// {{{
-			.DW(AW+3), .OPT_OUTREG(OPT_SKID_INPUT)
+			.DW(AW+3),
+			.OPT_OUTREG(OPT_SKID_INPUT)
 			// }}}
 		) awskid(
 			// {{{
 			.i_clk(S_AXI_ACLK), .i_reset(!S_AXI_ARESETN),
-			.i_valid(S_AXI_AWVALID[N]), .o_ready(S_AXI_AWREADY[N]),
-			.i_data({ S_AXI_AWADDR[N*AW +: AW], S_AXI_AWPROT[N*3 +: 3] }),
-			.o_valid(skd_awvalid[N]), .i_ready(!skd_awstall[N]),
-				.o_data({ skd_awaddr[N], skd_awprot[N] })
-			// }}}
+			.i_valid(S_AXI_AWVALID[N]),
+			.o_ready(S_AXI_AWREADY[N]),
+			.i_data({ S_AXI_AWADDR[N*AW +: AW],S_AXI_AWPROT[N*3 +: 3] }),
+			.o_valid(skd_awvalid[N]),
+			.i_ready(!skd_awstall[N]),
+			.o_data({ skd_awaddr[N], skd_awprot[N] })
 		);
 		// }}}
 
@@ -123,3 +136,6 @@ generate for(N=0; N<NM; N=N+1)
 		assign	m_awprot[N] = 0;
 		assign	m_wdata[N] = 0;
 		assign	m_wstrb[N] = 0;
+
+
+endmodule
