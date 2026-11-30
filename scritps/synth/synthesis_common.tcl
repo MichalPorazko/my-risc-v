@@ -7,3 +7,7 @@ proc reports {path, name} {
     yosys tee -q -o $path/name.rpt stat
     
 }
+
+
+
+
