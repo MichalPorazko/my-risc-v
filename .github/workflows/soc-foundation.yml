@@ -1,0 +1,27 @@
+name: SoC foundation unit tests
+on:
+  push:
+    paths:
+      - 'rtl/defines/rv32_memory_pkg.sv'
+      - 'rtl/defines/soc_map_pkg.sv'
+      - 'rtl/defines/axi_adapter_pkg.sv'
+      - 'rtl/SoC/soc_address_decode.sv'
+      - 'rtl/data_bus/axi_read_tracker.sv'
+      - 'test/sv/tb_soc_foundation.sv'
+      - 'scripts/test_soc_foundation.sh'
+      - '.github/workflows/soc-foundation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verilator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Verilator
+        run: sudo apt-get update && sudo apt-get install -y verilator
+      - name: Run standalone unit tests
+        run: bash scripts/test_soc_foundation.sh
