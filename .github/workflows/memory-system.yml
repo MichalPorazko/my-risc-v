@@ -1,0 +1,23 @@
+name: Memory subsystem component tests
+on:
+  push:
+    branches: ['codex/cache-axi-access-types']
+  pull_request:
+    paths:
+      - 'rtl/memory_system/**'
+      - 'rtl/defines/rv32_memory_pkg.sv'
+      - 'test/memory_system/**'
+      - '.github/workflows/memory-system.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  components:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install simulator
+        run: sudo apt-get update && sudo apt-get install -y verilator
+      - name: Compile and test
+        run: bash test/memory_system/run.sh
