@@ -1,0 +1,20 @@
+[*]
+[*] GTKWave Analyzer save file
+[dumpfile] build/traces/cla_hdl.fst
+[savefile] tests/cla_hdl.gtkw
+[timestart] 0
+[size] 1400 850
+[pos] -1 -1
+*-4.000000 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+[treeopen] TOP.tb_cla.
+@28
+TOP.tb_cla.a[7:0]
+TOP.tb_cla.b[7:0]
+@22
+TOP.tb_cla.cin
+@28
+TOP.tb_cla.sum[7:0]
+@22
+TOP.tb_cla.carry
+@28
+TOP.tb_cla.expected[7:0]

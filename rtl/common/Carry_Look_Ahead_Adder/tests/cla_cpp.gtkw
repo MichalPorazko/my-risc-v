@@ -1,0 +1,18 @@
+[*]
+[*] GTKWave Analyzer save file
+[dumpfile] build/traces/cla_cpp.fst
+[savefile] tests/cla_cpp.gtkw
+[timestart] 0
+[size] 1400 850
+[pos] -1 -1
+*-4.000000 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+[treeopen] TOP.
+@28
+TOP.a[15:0]
+TOP.b[15:0]
+@22
+TOP.cin
+@28
+TOP.sum[15:0]
+@22
+TOP.carry

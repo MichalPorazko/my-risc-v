@@ -1,0 +1,19 @@
+[options]
+mode prove
+depth 1
+
+[engines]
+smtbmc
+
+[script]
+read -formal ../../Adders/Carry_Look_Ahead_Adder/src/calc_carries.v
+read -formal ../../Adders/Carry_Look_Ahead_Adder/src/cla_tree.v
+read -formal ../../Adders/Carry_Look_Ahead_Adder/src/CLA_grouped.v
+read -formal formal_cla.v
+prep -top formal_cla
+
+[files]
+../../Adders/Carry_Look_Ahead_Adder/src/calc_carries.v
+../../Adders/Carry_Look_Ahead_Adder/src/cla_tree.v
+../../Adders/Carry_Look_Ahead_Adder/src/CLA_grouped.v
+formal_cla.v

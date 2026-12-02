@@ -41,3 +41,11 @@ proc checkpoint {name} {
     yosys "write_rtlil $dir/${name}.il"
 }
 
+
+
+proc reports {path, name} {
+    
+    #just draft but something like taht
+    yosys tee -q -o $path/name.rpt stat
+    
+}

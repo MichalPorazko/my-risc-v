@@ -1,0 +1,23 @@
+
+
+
+# Load the gate-level netlist
+read_verilog out_final/croc.v
+
+# Link the design hierarchy using the top module name
+link_design croc_chip
+
+# Load timing constraints
+read_sdc out_final/croc.sdc
+
+# Load extracted parasitics
+read_spef out_final/croc.spef
+
+# Set uniform switching activity rate for all input ports, you may also replace <code>-input</code> with -global<code></code> to set activity rate for all pins
+set_power_activity -input -activity 0.1
+
+# Set known static inputs (e.g., reset) to zero activity
+set_power_activity -input_port rst_ni -activity 0
+
+# Generate the statistical power report for the typical corner
+report_power -corner tt

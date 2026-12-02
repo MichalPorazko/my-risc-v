@@ -13,8 +13,8 @@ set lib_ff "$lib_dir/sg13g2_stdcell_fast_1p32V_m40C.lib"
 set tech_cell_tiehi {sg13g2_tiehi L_HI}
 set tech_cell_tielo {sg13g2_tielo L_LO}
 
-set tieHiPin "TIEHI/Y"
-set tieLoPin "TIELO/Y"
+set tieHiPin "sg13g2_tiehi/L_HI"
+set tieLoPin "sg13g2_tielo/L_LO"
 
 
 proc determine_corner {corner, } {
