@@ -55,13 +55,13 @@ typedef struct packed {
         logic [7:0]              len;
         logic [2:0]              size;
         logic [1:0]              burst;
-} axi_aw_t;
+} aw_t;
 
 typedef struct packed {
         logic [DATA_WIDTH-1:0]   data;
         logic [DATA_WIDTH/8-1:0] strb;
         logic                    last;
-} axi_w_t;    
+} w_t;    
 
 typedef struct packed {
         axi_id_t                 id;
@@ -75,7 +75,7 @@ typedef struct packed {
         logic [2:0]              size;
         logic [1:0]              burst;
         logic                    lock;
-} axi_ar_t;
+} ar_t;
 
 typedef struct packed {
         axi_id_t                 id;
@@ -107,12 +107,7 @@ struct packed {
 } axi_request_t;
 
 
-typedef struct packed {
-  
-  
 
-
-} mst_aw_chan_t;
 
 
 

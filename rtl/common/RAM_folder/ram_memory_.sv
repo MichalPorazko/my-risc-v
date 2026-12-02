@@ -71,9 +71,21 @@ module ram_memory import cvw::* ; #(parameter USE_SRAM=0, DEPTH=64, WIDTH=44) (
 
     end else begin
 
-        //TODO fpga memo case
+        logic we_q, ce_q;
+        logic [$clog2(DEPTH)-1:0] addr_q;
 
-    end    
+        always @(posedge i_clk) begin
+	        we_q <= we;
+            addr_q <= addr;
+            
+            if (we_q & ce)
+                mem[addr_q] <= din;
+            else
+                dout <= mem[addr];
+        end
+
+
+    end
 
 
 
