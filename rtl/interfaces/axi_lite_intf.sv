@@ -54,15 +54,14 @@ interface AXI_LITE #(
         
         input  aw_ready, w_ready, b_resp, b_valid,
                ar_ready, r_data, r_resp, r_valid,
-               mst_clk 
     );
+    
     modport Slave (
         input  aw_addr, aw_prot, aw_valid, w_data, w_strb, w_valid, b_ready,
                ar_addr, ar_prot, ar_valid, r_ready,
-               slv_clk
 
         output aw_ready, w_ready, b_resp, b_valid,
-               ar_ready, r_data, r_resp, r_valid,
+               ar_ready, r_data, r_resp, r_valid
 
     );
     modport Monitor (
